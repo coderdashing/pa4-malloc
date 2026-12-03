@@ -1,1 +1,37 @@
-Discussion of how you used LLMs/AI tools, who you collaborated with here, etc.
+"how o you activate the test cases?
+
+Because Project 4 includes no starter tests, you "activate" local test cases by creating your own C test file in tests/, compiling with make, and running the generated executable.
+
+Create a test file in tests/: Add a C file such as tests/mytest.c that #include "vmlib.h" and defines a main() function calling vminit() once, running your vmalloc() and vmfree() checks, and calling vmdestroy() at the end.
+
+Compile from the repository root: Run make in the root folder of your repository. This builds your allocator library (libvm.so) and automatically compiles every tests/NAME.c file into an executable at tests/bin/NAME.
+
+Run the test executable: Execute the compiled binary directly from the terminal:
+
+Bash
+./tests/bin/mytest
+Time a test (optional): Prefix the command with time to measure user CPU time and compare your own allocator designs locally:
+
+Bash
+time ./tests/bin/mytest
+(Re-run make whenever you edit your allocator or test code before running the binary again.)
+
+If you mean the official course test cases, those run on Gradescope when you submit your code: every submission runs the correctness tests, and once your code passes all of them, Gradescope automatically runs the leaderboard workloads (up to once every 2 hours).
+
+then make tests for first fit start with different lengths. Use variables that are and are not multiples of 16 for allocation. Free a specific number of variables at a different random order for each heap's variables. I think seg list needs that and nubmers that are and are not powers.
+
+Because vminit() is intended to be called once per program run in Project 4, the cleanest way to test different starting heap lengths and different random free orders is to accept the heap size and random seed as optional command-line arguments. That way, each run gets a fresh heap, a different length, and a different randomized free sequence.
+
+Below are two standalone test files you can drop into tests/:
+
+tests/test_firstfit.c — mixes multiples of 16 and non-multiples of 16, frees a fixed number of blocks in a random order, and verifies payload integrity and reuse.
+
+tests/test_seglist.c — adds powers of 2 alongside non-powers of 2 (including off-by-one bucket boundaries like 15, 17, 31, 33, 65, 129) to stress segregated free-list bins.
+1. First-Fit Test (tests/test_firstfit.c) 
+[...]
+2. Segregated Free-List Test (tests/test_seglist.c)
+Segregated free lists group free blocks into size-class bins (commonly bounded by powers of 2). Testing exact powers of 2 alongside power - 1, power + 1, and non-power multiples of 16 catches off-by-one bin-index bugs, splitting across bins, and coalescing blocks back into larger bins.
+[...]
+3. Build and Run Across Different Heap Lengths & Random Orders
+From your repository root, compile both files with make (which outputs tests/bin/test_firstfit and tests/bin/test_seglist), then run each binary with different heap lengths and seeds:
+If an assertion fails on a specific run, the printed heap= and seed= values let you reproduce that exact free order deterministically while debugging."
