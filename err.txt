@@ -1,0 +1,1 @@
+-bash: ./tests/bin/your_test: No such file or directory

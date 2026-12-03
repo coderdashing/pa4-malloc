@@ -5,7 +5,7 @@
 #include <stdio.h>
 void vmfree(void *ptr)
 {
-	if(ptr == NULL){
+	if(heap_start == NULL || heap_size == 0 || ptr == NULL){
 		fprintf(stderr, "free: invalid pointer\n");
 		return;
 	}
