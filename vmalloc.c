@@ -23,8 +23,8 @@ void *vmalloc(size_t size)
 	unsigned long counter = 0;
 	unsigned long nxt;
 	while(counter < (unsigned long)heap_size && (((unsigned long)(uintptr_t)(start) & 0x1) == 0x1) && (((unsigned long)(uintptr_t)start & ~0xF) > minspace)){
-	
-		*start = (size_t)(uintptr_t)((char*)start + minspace);
+		nxt = (uintptr_t)(start);	
+		start = (size_t *)((char*)start + minspace);
 		counter += minspace;
 	}
 	if(counter < (unsigned long) heap_size){
