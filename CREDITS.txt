@@ -35,3 +35,29 @@ Segregated free lists group free blocks into size-class bins (commonly bounded b
 3. Build and Run Across Different Heap Lengths & Random Orders
 From your repository root, compile both files with make (which outputs tests/bin/test_firstfit and tests/bin/test_seglist), then run each binary with different heap lengths and seeds:
 If an assertion fails on a specific run, the printed heap= and seed= values let you reproduce that exact free order deterministically while debugging."
+"There are several major bugs across align_me16 and vmalloc—ranging from alignment math and pointer arithmetic to corrupted bitwise checks and out-of-bounds writes.
+1. Bugs in align_me16
+Over-aligning already-aligned addresses: Line 14 computes (((i >> 4) + 1) << 4), which rounds up to the next 16-byte boundary even when i is already a multiple of 16 (lines 9–10 and 12–13 return early, so line 14 is only reached when i & 0xF != 0, where ((i + 15) & ~0xF) rounds up to the next multiple of 16). Still, ((i + 15) & ~(uintptr_t)0xF) is cleaner and avoids shifting/casting back and forth through unsigned long.
+Pointer-to-integer round-trip: Passing integers disguised as void* ((void*)((uintptr_t)size + 16)) and casting back to unsigned long is brittle on platforms where sizeof(unsigned long) != sizeof(void*) (such as 64-bit Windows). Use uintptr_t consistently instead of unsigned long.
+Dead duplicate check: Lines 12–13 repeat lines 9–10.
+2. Bugs in vmalloc
+Checking odd address instead of allocated/free bit: On line 25, (((unsigned long)(uintptr_t)(start) & 0x1) == 0x1) checks whether the pointer address itself is odd. Valid aligned addresses are even, so this condition is almost always false unless start happens to be odd. Usually, bit 0 (& 0x1) is used as an allocated flag on a header/footer word (*start & 0x1), not on the pointer address start.
+Comparing an address against a size: On line 25, (((unsigned long)(uintptr_t)start & ~0xF) > minspace) compares the raw memory address of start (e.g., 0x7f... or 0x40...) against minspace (the requested size). That tests the memory address rather than whether the block/heap has enough space.
+No free-list / header traversal or bounds check: The while loop advances start by minspace regardless of block headers, free/allocated status, or remaining bytes in heap_size. It also does not check counter + minspace <= heap_size before allocating, risking an allocation past the end of the heap.
+Bitwise OR on start instead of *start (line 33):
+C
+*start = (size_t)(uintptr_t)((unsigned long)(uintptr_t)start | 0x2);
+
+This ORs 0x2 into the address start and casts that address to size_t to store in *start—instead of setting flag bit 0x2 on the header value *start. Also, ((char*)start - 8) & 0x1 checks the address of start - 8, not the value stored at that previous footer/header.
+Massive out-of-bounds write (line 34):
+C
+*(start + minspace) = (size_t)(minspace);
+
+Because start has type size_t *, adding minspace advances by minspace * sizeof(size_t) bytes (e.g., 8× minspace on 64-bit), not minspace bytes. That writes far past the end of the block/heap and corrupts memory.
+Returning the header address instead of the payload pointer (line 35): If *start stores metadata (like block size and flags), returning start hands the caller the header word rather than start + 1 (or the aligned payload address past the header).
+Summary of What to Fix First
+Keep size/alignment math in size_t and uintptr_t; use (val + 15) & ~(uintptr_t)15 for 16-byte alignment.
+Read values (*ptr) for size and status flags, not addresses ((uintptr_t)ptr).
+Advance pointers in bytes ((uint8_t *)ptr + offset) or size_t elements intentionally, and verify counter + block_size <= heap_size before writing headers or footers.
+"
+
