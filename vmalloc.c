@@ -13,7 +13,7 @@ void* align_me16(void* ptr) {
 
 void *vmalloc(size_t size)
 {
-	if(heap_size == 0 || heap_start == NULL || size == 0 ||(size_t) size+16 > (size_t)heap_size)
+	if(heap_size == 0 || heap_start == NULL || size == 0 ||(size_t) size > (size_t)(heap_size-16))
 		return NULL;
     uintptr_t minspace = (uintptr_t)align_me16((void*)(uintptr_t)(size+16));
 	if(*(size_t*)heap_start == 0)
