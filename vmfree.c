@@ -76,7 +76,7 @@ static void remove_free_f(size_t *hdr) {
 	while((int)((unsigned long)*cur & 0x2) == 0 && cur != heap_start){
 		
 		*(size_t*)cur = (*(size_t*)cur & ~0x1);
-		//*(size_t*)((char*)cur+(*(size_t*)cur & ~0xF) - 8) = *(size_t*)cur; 
+		*(size_t*)((char*)cur+(*(size_t*)cur & ~0xF) - 8) = *(size_t*)cur; 
 		cur = (size_t*)((char*)cur -( *(size_t*)((char*)cur - 8) & ~0xF));
 		
 	}
@@ -84,7 +84,7 @@ static void remove_free_f(size_t *hdr) {
 	while((int)((unsigned long)*cur & 0x1) == 1 && cur !=(size_t*)( (char*)heap_start+heap_size)){
 		
 		*(size_t*)cur = (*(size_t*)cur & ~0x3);
-		//*(size_t*)((char*)cur+(*(size_t*)cur & ~0xF) - 8) = *(size_t*)cur; 
+		*(size_t*)((char*)cur+(*(size_t*)cur & ~0xF) - 8) = *(size_t*)cur; 
 		cur = (size_t*)((char*)cur + (*(size_t*)cur & ~0xF));
 	}*/
 	// TODO fix#2: Check NULL and heap bounds cleanly using `(char *)` and `>=`.

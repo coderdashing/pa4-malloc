@@ -130,7 +130,7 @@ void *vmalloc(size_t size)
 		if(start != heap_start && ((*(size_t*)((char*)start - (*(size_t*)((char*)start - 8)& ~0xF)) & 0x1) != 0x1))
 			*(size_t*)start = *(size_t*)start | 0x2;
 		//masking with 0x2
-//		*(size_t*)((char*)start + minspace-8) = (size_t)(minspace);
+		*(size_t*)((char*)start + minspace-8) = (size_t)(minspace);
 		if(old  - minspace >= minspace){
 			size_t alloc = (old - minspace) & ~0xF;
 			*(size_t*)((char*)start + minspace) = alloc | 0x2;
