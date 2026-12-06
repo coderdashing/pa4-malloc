@@ -60,4 +60,4 @@ Keep size/alignment math in size_t and uintptr_t; use (val + 15) & ~(uintptr_t)1
 Read values (*ptr) for size and status flags, not addresses ((uintptr_t)ptr).
 Advance pointers in bytes ((uint8_t *)ptr + offset) or size_t elements intentionally, and verify counter + block_size <= heap_size before writing headers or footers.
 "
-
+lso used generative AI to assist in segregation list thread in style of original code
